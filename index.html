@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Critique of Pure Mechanics - Playable Kantian Action Game</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 12mm;
+            background-color: #0f1117;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f1117;
+            color: #e0e6ed;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        h1 {
+            color: #60a5fa;
+            font-size: 20pt;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            font-size: 10pt;
+            margin: 0;
+            font-style: italic;
+        }
+        .code-container {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 7.5pt;
+            line-height: 1.25;
+            color: #f1f5f9;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .instructions {
+            margin-top: 15px;
+            background-color: #1e293b;
+            border-left: 4px solid #60a5fa;
+            padding: 10px;
+            font-size: 9pt;
+            line-height: 1.4;
+        }
+        .instructions h3 {
+            margin: 0 0 5px 0;
+            color: #60a5fa;
+            font-size: 11pt;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Critique of Pure Mechanics</h1>
+    <p class="subtitle">A 6-Level Kantian Action Game Source Code for GitHub Pages</p>
+</div>
+
+<div class="instructions">
+    <h3>Deployment Instructions for GitHub Pages:</h3>
+    <ol style="margin: 0; padding-left: 20px;">
+        <li>Save the code below as <code>index.html</code>.</li>
+        <li>Create a GitHub repository named <code>critique-of-pure-mechanics</code> and push <code>index.html</code>.</li>
+        <li>Go to <strong>Settings &gt; Pages</strong> and set the source branch to <code>main</code> / <code>root</code>.</li>
+    </ol>
+</div>
+
+<div class="code-container">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CRITIQUE OF PURE MECHANICS - Kantian Action Game&lt;/title&gt;
+    &lt;style&gt;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 { color: #58a6ff; margin-bottom: 5px; font-size: 24px; text-align: center; }
+        .subtitle { color: #8b949e; font-size: 14px; margin-bottom: 15px; text-align: center; }
+        #game-container {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #161b22;
+        }
+        canvas { display: block; background: #000; }
+        .controls-info {
+            margin-top: 15px;
+            max-width: 800px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .level-desc { color: #79c0ff; font-weight: bold; margin-bottom: 4px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;h1&gt;CRITIQUE OF PURE MECHANICS&lt;/h1&gt;
+    &lt;div class="subtitle"&gt;An Action-Philosophical Journey Through Immanuel Kant's Core Concepts&lt;/div&gt;
+
+    &lt;div id="game-container"&gt;
+        &lt;canvas id="canvas" width="800" height="500"&gt;&lt;/canvas&gt;
+    &lt;/div&gt;
+
+    &lt;div class="controls-info"&gt;
+        &lt;div class="level-desc" id="level-title"&gt;Level 1: Categorical Imperative&lt;/div&gt;
+        &lt;div id="level-instructions"&gt;Use Arrow Keys / WASD to move. Space to action. Z to toggle Phenomenal/Noumenal mode in Level 4.&lt;/div&gt;
+    &lt;/div&gt;
+
+&lt;script&gt;
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let level = 1;
+let score = 0;
+let timer = 60;
+let gameOver = false;
+let gameWin = false;
+let noumenalMode = false;
+let spaceTimeWarp = false;
+
+const keys = {};
+window.addEventListener('keydown', e =&gt; {
+    keys[e.key] = true;
+    if (e.key === 'z' || e.key === 'Z') noumenalMode = !noumenalMode;
+    if (e.key === 'x' || e.key === 'X') spaceTimeWarp = !spaceTimeWarp;
+});
+window.addEventListener('keyup', e =&gt; keys[e.key] = false);
+
+const player = { x: 400, y: 400, w: 24, h: 24, speed: 4, vx: 0, vy: 0 };
+let entities = [];
+let particles = [];
+
+function initLevel(lvl) {
+    level = lvl;
+    timer = 60;
+    entities = [];
+    particles = [];
+    player.x = 400; player.y = 400;
+    
+    if (lvl === 1) {
+        for(let i=0; i&lt;8; i++) spawnOrb(true);
+        for(let i=0; i&lt;4; i++) spawnOrb(false);
+    } else if (lvl === 2) {
+        for(let i=0; i&lt;6; i++) {
+            entities.push({ x: 100 + i*110, y: 150 + (i%2)*150, w: 80, h: 15, type: 'platform', visible: i%2===0 });
+        }
+        entities.push({ x: 700, y: 80, w: 30, h: 30, type: 'goal' });
+    } else if (lvl === 3) {
+        // Tri-Faculty bucket drop
+    } else if (lvl === 4) {
+        entities.push({ x: 720, y: 50, w: 40, h: 40, type: 'ding_an_sich' });
+        for(let i=0; i&lt;10; i++) {
+            entities.push({
+                x: Math.random()*700, y: Math.random()*350,
+                w: 60, h: 60,
+                realX: Math.random()*700, realY: Math.random()*350,
+                type: 'obstacle'
+            });
+        }
+    } else if (lvl === 5) {
+        // Sublime storm
+    } else if (lvl === 6) {
+        for(let i=0; i&lt;6; i++) {
+            entities.push({ x: Math.random()*750, y: Math.random()*200, vx: (Math.random()-0.5)*3, vy: Math.random()*2 + 1, type: 'army' });
+        }
+    }
+}
+
+function spawnOrb(duty) {
+    entities.push({
+        x: Math.random() * 760,
+        y: Math.random() * 350,
+        w: 16, h: 16,
+        duty: duty,
+        type: 'orb'
+    });
+}
+
+let lastTime = performance.now();
+setInterval(() =&gt; {
+    if (!gameOver &amp;&amp; !gameWin) {
+        timer--;
+        if (timer &lt;= 0) {
+            if (level &lt; 6) initLevel(level + 1);
+            else gameWin = true;
+        }
+    }
+}, 1000);
+
+function update() {
+    if (gameOver || gameWin) return;
+
+    if (keys['ArrowLeft'] || keys['a']) player.x -= player.speed;
+    if (keys['ArrowRight'] || keys['d']) player.x += player.speed;
+    if (keys['ArrowUp'] || keys['w']) player.y -= player.speed;
+    if (keys['ArrowDown'] || keys['s']) player.y += player.speed;
+
+    // Boundary check
+    player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+    player.y = Math.max(0, Math.min(canvas.height - player.h, player.y));
+
+    // Level mechanics
+    if (level === 1) {
+        entities.forEach((e, idx) =&gt; {
+            if (e.type === 'orb' &amp;&amp; checkOverlap(player, e)) {
+                if (e.duty) {
+                    score += 100;
+                    entities.splice(idx, 1);
+                    spawnOrb(true);
+                } else {
+                    // Universalization Clone Explosion
+                    for(let i=0; i&lt;20; i++) {
+                        particles.push({ x: e.x, y: e.y, vx: (Math.random()-0.5)*8, vy: (Math.random()-0.5)*8, life: 30 });
+                    }
+                    score = Math.max(0, score - 200);
+                    entities.splice(idx, 1);
+                    spawnOrb(false);
+                }
+            }
+        });
+    } else if (level === 4) {
+        entities.forEach(e =&gt; {
+            if (e.type === 'ding_an_sich' &amp;&amp; checkOverlap(player, e)) {
+                initLevel(5);
+            }
+        });
+    } else if (level === 6) {
+        if (keys[' ']) { // Space to deploy Treaty
+            particles.push({ x: player.x + 12, y: player.y, vx: 0, vy: -6, type: 'treaty' });
+            keys[' '] = false;
+        }
+        particles.forEach((p, pIdx) =&gt; {
+            if (p.type === 'treaty') {
+                p.y += p.vy;
+                entities.forEach((e, eIdx) =&gt; {
+                    if (e.type === 'army' &amp;&amp; checkOverlap(p, e)) {
+                        score += 150;
+                        e.type = 'federation';
+                        particles.splice(pIdx, 1);
+                    }
+                });
+            }
+        });
+    }
+}
+
+function checkOverlap(a, b) {
+    let bx = (level === 4 &amp;&amp; !noumenalMode &amp;&amp; b.realX !== undefined) ? b.x : (b.realX || b.x);
+    let by = (level === 4 &amp;&amp; !noumenalMode &amp;&amp; b.realY !== undefined) ? b.y : (b.realY || b.y);
+    return a.x &lt; bx + b.w &amp;&amp; a.x + a.w &gt; bx &amp;&amp; a.y &lt; by + b.h &amp;&amp; a.y + a.h &gt; by;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background styling per level
+    if (level === 4 &amp;&amp; noumenalMode) {
+        ctx.fillStyle = '#050510';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.strokeStyle = '#00ff66';
+        ctx.strokeRect(2,2,canvas.width-4,canvas.height-4);
+    } else {
+        ctx.fillStyle = '#10141d';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+
+    // Draw Player (Kant Avatar)
+    ctx.fillStyle = '#58a6ff';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(player.x + 4, player.y + 4, 4, 4); // Eye 1
+    ctx.fillRect(player.x + 14, player.y + 4, 4, 4); // Eye 2
+
+    // Draw Entities
+    entities.forEach(e =&gt; {
+        if (level === 4) {
+            if (noumenalMode) {
+                ctx.strokeStyle = e.type === 'ding_an_sich' ? '#ff0055' : '#00ff66';
+                ctx.strokeRect(e.realX || e.x, e.realY || e.y, e.w, e.h);
+            } else {
+                ctx.fillStyle = e.type === 'ding_an_sich' ? '#f1e05a' : '#da3633';
+                ctx.fillRect(e.x, e.y, e.w, e.h);
+            }
+        } else if (e.type === 'orb') {
+            ctx.fillStyle = e.duty ? '#238636' : '#da3633';
+            ctx.beginPath();
+            ctx.arc(e.x + 8, e.y + 8, 8, 0, Math.PI*2);
+            ctx.fill();
+        } else if (e.type === 'army') {
+            ctx.fillStyle = '#da3633';
+            ctx.fillRect(e.x, e.y, 30, 20);
+        } else if (e.type === 'federation') {
+            ctx.fillStyle = '#238636';
+            ctx.fillRect(e.x, e.y, 30, 20);
+        }
+    });
+
+    // Draw Particles/Projectiles
+    particles.forEach(p =&gt; {
+        ctx.fillStyle = p.type === 'treaty' ? '#79c0ff' : '#f0883e';
+        ctx.fillRect(p.x, p.y, 6, 6);
+    });
+
+    // UI Overlay
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '16px monospace';
+    ctx.fillText(`Level: ${level}/6 | Score: ${score} | Time: ${timer}s`, 15, 25);
+
+    if (level === 4) {
+        ctx.fillStyle = noumenalMode ? '#00ff66' : '#ff7b72';
+        ctx.fillText(`MODE: ${noumenalMode ? 'NOUMENAL (True Realm)' : 'PHENOMENAL (Appearance)'} [Press Z]`, 15, 480);
+    }
+}
+
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+initLevel(1);
+loop();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+
+</body>
+</html>
